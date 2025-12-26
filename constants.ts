@@ -1,0 +1,30 @@
+
+import { StoreInfo } from './types';
+
+export const STORE_DATA: StoreInfo[] = [
+  { operator: '何旺', source: '吉', storeName: '吉修仕旗舰店', platform: '京东' },
+  { operator: '何旺', source: '0', storeName: '未来工匠家庭服务旗舰店', platform: '京东' },
+  { operator: '刘粤生', source: '威', storeName: '威修乐生活服务旗舰店', platform: '京东' },
+  { operator: '杨艺明', source: '彩', storeName: '屋多彩旗舰店', platform: '京东' },
+  { operator: '杨艺明', source: '百', storeName: '百城家修 家庭维修官方旗舰店', platform: '京东' },
+  { operator: '邱世斌', source: '佳', storeName: '帮饰佳（BSKA）旗舰店', platform: '京东' },
+  { operator: '朱泉', source: '猫', storeName: '爱家猫旗舰店', platform: '京东' },
+  { operator: '廖林峰', source: '3', storeName: '掌上鲁班 家庭维修旗舰店', platform: '京东' },
+  { operator: '廖林峰', source: '今', storeName: '今帮手旗舰店', platform: '京东' },
+  { operator: '方立福', source: '鱼', storeName: '鲸准修家庭服务官方旗舰店', platform: '京东' },
+  { operator: '叶家金', source: '家', storeName: '城匠益家家庭服务旗舰店', platform: '京东' },
+  { operator: '刘一峰', source: '5', storeName: '福修修生活服务', platform: '淘宝' },
+  { operator: '张子强', source: '9', storeName: '馨管家服务', platform: '淘宝' },
+  { operator: '方菲', source: '8', storeName: '准修宝生活服务', platform: '淘宝' },
+  { operator: '赖佳威', source: '2', storeName: '百修侠家庭服务', platform: '淘宝' },
+  { operator: '赖佳威', source: '牛', storeName: '极修牛生活服务', platform: '淘宝' },
+  { operator: '赖佳威', source: '客', storeName: '老修客品牌店', platform: '淘宝' },
+  { operator: '胡毅', source: '1', storeName: '蜜蜂维修 家庭服务', platform: '淘宝' },
+  { operator: '胡毅', source: '闪', storeName: '闪修邦', platform: '淘宝' },
+  { operator: '陈凌峰', source: '好', storeName: '驴修修生活服务', platform: '淘宝' },
+  { operator: '邱薪林', source: '鲸', storeName: '鲸准修生活服务', platform: '淘宝' },
+  { operator: '刘一峰', source: '7', storeName: '熊猫急帮到家服务', platform: '淘宝' },
+  { operator: '张子强', source: '6', storeName: '急仕帮 生活服务', platform: '淘宝' },
+  { operator: '张子强', source: '11', storeName: '技多侠生活服务', platform: '淘宝' },
+  { operator: '张燕宝', source: '12', storeName: '修修猴生活服务', platform: '淘宝' },
+];

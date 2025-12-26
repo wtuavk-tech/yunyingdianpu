@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>运营店铺查询系统</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM (Development versions for better error messages, use Production for deployment) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX compilation in browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+            margin: 0;
+            overflow: hidden; /* Prevent body scroll */
+        }
+        .tech-gradient {
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #030712 100%);
+        }
+        .glow-border {
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.2);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.4);
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+</head>
+<body class="tech-gradient h-[100dvh]">
+    <div id="root" class="h-full"></div>
+
+    <script type="text/babel" data-presets="react,typescript">
+        const { useState, useMemo } = React;
+
+        // --- Types (Visual only in Babel standalone, but kept for clarity) ---
+        interface StoreInfo {
+            operator: string;
+            source: string;
+            storeName: string;
+            platform: '京东' | '淘宝';
+        }
+
+        // --- Constants Data ---
+        const STORE_DATA: StoreInfo[] = [
+            { operator: '何旺', source: '吉', storeName: '吉修仕旗舰店', platform: '京东' },
+            { operator: '何旺', source: '0', storeName: '未来工匠家庭服务旗舰店', platform: '京东' },
+            { operator: '刘粤生', source: '威', storeName: '威修乐生活服务旗舰店', platform: '京东' },
+            { operator: '杨艺明', source: '彩', storeName: '屋多彩旗舰店', platform: '京东' },
+            { operator: '杨艺明', source: '百', storeName: '百城家修 家庭维修官方旗舰店', platform: '京东' },
+            { operator: '邱世斌', source: '佳', storeName: '帮饰佳（BSKA）旗舰店', platform: '京东' },
+            { operator: '朱泉', source: '猫', storeName: '爱家猫旗舰店', platform: '京东' },
+            { operator: '廖林峰', source: '3', storeName: '掌上鲁班 家庭维修旗舰店', platform: '京东' },
+            { operator: '廖林峰', source: '今', storeName: '今帮手旗舰店', platform: '京东' },
+            { operator: '方立福', source: '鱼', storeName: '鲸准修家庭服务官方旗舰店', platform: '京东' },
+            { operator: '叶家金', source: '家', storeName: '城匠益家家庭服务旗舰店', platform: '京东' },
+            { operator: '刘一峰', source: '5', storeName: '福修修生活服务', platform: '淘宝' },
+            { operator: '张子强', source: '9', storeName: '馨管家服务', platform: '淘宝' },
+            { operator: '方菲', source: '8', storeName: '准修宝生活服务', platform: '淘宝' },
+            { operator: '赖佳威', source: '2', storeName: '百修侠家庭服务', platform: '淘宝' },
+            { operator: '赖佳威', source: '牛', storeName: '极修牛生活服务', platform: '淘宝' },
+            { operator: '赖佳威', source: '客', storeName: '老修客品牌店', platform: '淘宝' },
+            { operator: '胡毅', source: '1', storeName: '蜜蜂维修 家庭服务', platform: '淘宝' },
+            { operator: '胡毅', source: '闪', storeName: '闪修邦', platform: '淘宝' },
+            { operator: '陈凌峰', source: '好', storeName: '驴修修生活服务', platform: '淘宝' },
+            { operator: '邱薪林', source: '鲸', storeName: '鲸准修生活服务', platform: '淘宝' },
+            { operator: '刘一峰', source: '7', storeName: '熊猫急帮到家服务', platform: '淘宝' },
+            { operator: '张子强', source: '6', storeName: '急仕帮 生活服务', platform: '淘宝' },
+            { operator: '张子强', source: '11', storeName: '技多侠生活服务', platform: '淘宝' },
+            { operator: '张燕宝', source: '12', storeName: '修修猴生活服务', platform: '淘宝' },
+        ];
+
+        // --- App Component ---
+        const App: React.FC = () => {
+            const [inputValue, setInputValue] = useState('');
+            
+            // Find matches based on source code (e.g., "吉", "0", "12")
+            const currentResult = useMemo(() => {
+                const trimmed = inputValue.trim();
+                if (!trimmed) return null;
+                return STORE_DATA.find(item => 
+                    item.source.toLowerCase() === trimmed.toLowerCase()
+                ) || null;
+            }, [inputValue]);
+
+            // Suggested keywords (limited to 4 for better mobile fit)
+            const suggestions = useMemo(() => {
+                if (!inputValue) return STORE_DATA.slice(0, 4);
+                return STORE_DATA.filter(item => 
+                    item.source.includes(inputValue) || 
+                    item.operator.includes(inputValue)
+                ).slice(0, 4);
+            }, [inputValue]);
+
+            return (
+                <div className="flex flex-col h-[100dvh] overflow-hidden text-slate-200 font-sans">
+                {/* Header - Compact */}
+                <header className="shrink-0 h-14 px-4 flex items-center justify-between border-b border-sky-900/30 glass z-20">
+                    <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded bg-sky-500 flex items-center justify-center shadow-[0_0_10px_rgba(14,165,233,0.5)]">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <h1 className="text-base font-bold tracking-tight text-white uppercase truncate">运营店铺查询系统 <span className="text-sky-400 font-light text-xs ml-1">v1.0.5</span></h1>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    </div>
+                </header>
+
+                {/* Main Content - Flex Column on Mobile, Row on Desktop */}
+                <main className="flex-1 flex flex-col md:flex-row p-3 md:p-6 gap-3 md:gap-6 overflow-hidden relative">
+                    
+                    {/* Input Section (Top on Mobile / Left on Desktop) */}
+                    <section className="shrink-0 md:w-1/3 lg:w-1/4 flex flex-col gap-2 z-10">
+                    <div className="glass p-4 rounded-xl glow-border relative overflow-hidden">
+                        <label className="text-[10px] font-bold text-sky-400 uppercase tracking-widest mb-2 block">
+                            数据来源输入
+                        </label>
+                        <div className="relative">
+                            <input
+                            type="text"
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            placeholder="输入代码 (如: 吉, 12...)"
+                            className="w-full bg-slate-900/80 border border-sky-900/50 rounded-lg px-4 py-3 text-lg text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50 transition-all placeholder:text-slate-600"
+                            autoComplete="off"
+                            />
+                        </div>
+                        
+                        {/* Quick Suggestions */}
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {suggestions.map((item, idx) => (
+                            <button
+                                key={idx}
+                                onClick={() => setInputValue(item.source)}
+                                className="px-2 py-1 rounded bg-sky-900/20 border border-sky-800/30 text-xs text-sky-300 hover:bg-sky-500 hover:text-white transition-all whitespace-nowrap"
+                            >
+                                {item.source}
+                            </button>
+                            ))}
+                        </div>
+                    </div>
+                    </section>
+
+                    {/* Output Section (Bottom on Mobile / Right on Desktop) - Fills remaining space */}
+                    <section className="flex-1 min-h-0 flex flex-col rounded-xl relative">
+                    {currentResult ? (
+                        <div className="h-full overflow-y-auto rounded-xl border border-sky-500/20 bg-slate-900/40 p-1">
+                        <div className="h-full flex flex-col justify-center p-4 md:p-8 relative overflow-hidden rounded-lg">
+                            {/* Background Decor */}
+                            <div className="absolute inset-0 bg-gradient-to-br from-sky-500/10 to-transparent pointer-events-none"></div>
+                            
+                            <div className="relative space-y-6 md:space-y-8 max-w-lg mx-auto w-full">
+                            {/* Operator & Platform */}
+                            <div className="flex justify-between items-start">
+                                <div>
+                                <p className="text-[10px] text-sky-500 uppercase font-bold tracking-widest mb-1">OPERATOR</p>
+                                <p className="text-3xl font-bold text-white tracking-tight">{currentResult.operator}</p>
+                                </div>
+                                <div>
+                                    <span className={`px-3 py-1.5 rounded-full text-xs font-bold shadow-lg block text-center ${
+                                    currentResult.platform === '京东' 
+                                        ? 'bg-red-600 text-white shadow-red-900/20' 
+                                        : 'bg-orange-500 text-white shadow-orange-900/20'
+                                    }`}>
+                                    {currentResult.platform}
+                                    </span>
+                                    <p className="text-[10px] text-center mt-1 text-slate-500 uppercase tracking-wider">Platform</p>
+                                </div>
+                            </div>
+
+                            {/* Store Name */}
+                            <div className="bg-white/5 border border-white/10 rounded-xl p-4 md:p-6">
+                                <p className="text-[10px] text-sky-500 uppercase font-bold tracking-widest mb-2">STORE NAME</p>
+                                <p className="text-xl md:text-2xl font-semibold text-sky-100 leading-snug">
+                                {currentResult.storeName}
+                                </p>
+                            </div>
+
+                            {/* Source ID */}
+                            <div className="flex items-center gap-3 pt-2">
+                                <div className="w-8 h-8 rounded-full bg-sky-900/40 flex items-center justify-center text-sky-400 text-sm font-bold border border-sky-800/50">
+                                    {currentResult.source}
+                                </div>
+                                <span className="text-xs text-slate-500 font-medium">来源匹配成功</span>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    ) : (
+                        <div className="h-full rounded-xl border border-dashed border-sky-900/30 bg-slate-900/20 flex flex-col items-center justify-center p-6 text-center">
+                            <div className="w-12 h-12 mb-3 rounded-full bg-slate-800/50 flex items-center justify-center border border-sky-900/20">
+                            <svg className="w-6 h-6 text-sky-900" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                            </div>
+                            <p className="text-xs text-slate-500">左侧输入代码，右侧显示结果</p>
+                        </div>
+                    )}
+                    </section>
+                </main>
+
+                {/* Footer Instructions - Fixed Bottom */}
+                <footer className="shrink-0 py-3 px-4 glass border-t border-sky-900/30 flex items-center justify-between text-[10px] text-slate-500">
+                    <div className="flex gap-2 items-center">
+                        <span className="text-sky-500 font-bold">使用说明:</span>
+                        <span>输入对应文字/数字自动查询</span>
+                    </div>
+                    <div className="opacity-50">SYSTEM_READY</div>
+                </footer>
+                </div>
+            );
+        };
+
+        // --- Index / Render Logic ---
+        const rootElement = document.getElementById('root');
+        if (!rootElement) {
+            throw new Error("Could not find root element to mount to");
+        }
+
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
+        );
+    </script>
+</body>
+</html>
